@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riley Sackett</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <canvas id="ascii-bg"></canvas>
+
+  <div class="frame-wrap">
+    <div class="frame">
+
+      <!-- Desktop icons — data-app matches a window's id (window-<app>) -->
+      <div class="icon" id="icon-about" data-app="about"><img src="img/me_icon.png" alt="" draggable="false"><br>About</div>
+      <div class="icon" id="icon-projects" data-app="projects"><img src="img/clipboard_icon.png" alt="" draggable="false"><br>Projects</div>
+      <div class="icon" id="icon-resume" data-app="resume"><img src="img/paper_icon.png" alt="" draggable="false"><br>Resume</div>
+      <div class="icon" id="icon-gallery" data-app="gallery"><img src="img/image_icon.png" alt="" draggable="false"><br>Gallery</div>
+
+      <!-- Windows — one per app, hidden until opened -->
+      <div class="window" id="window-about" data-app="about" style="display:none;">
+        <div class="window-titlebar">
+          <span>[ ABOUT ]</span>
+          <div class="buttons"><span class="btn-max">&#9633;</span><span class="btn-close">X</span></div>
+        </div>
+        <div class="window-content">My name is Riley Sackett, I'm a senior at CU Boulder majoring in Mathematics and Computer Science</div>
+        <div class="resize-handle"></div>
+      </div>
+
+      <div class="window" id="window-projects" data-app="projects" style="display:none;">
+        <div class="window-titlebar">
+          <span>[ PROJECTS ]</span>
+          <div class="buttons"><span class="btn-max">&#9633;</span><span class="btn-close">X</span></div>
+        </div>
+        <div class="window-content">Projects placeholder content.</div>
+        <div class="resize-handle"></div>
+      </div>
+
+      <div class="window" id="window-resume" data-app="resume" style="display:none;">
+        <div class="window-titlebar">
+          <span>[ RESUME ]</span>
+          <div class="buttons"><span class="btn-max">&#9633;</span><span class="btn-close">X</span></div>
+        </div>
+        <div class="window-content"><iframe src="resources/MyResume.pdf#toolbar=0" title="Resume"></iframe></div>
+        <div class="resize-handle"></div>
+      </div>
+
+      <div class="window" id="window-gallery" data-app="gallery" style="display:none;">
+        <div class="window-titlebar">
+          <span>[ GALLERY ]</span>
+          <div class="buttons"><span class="btn-max">&#9633;</span><span class="btn-close">X</span></div>
+        </div>
+        <div class="window-content">Gallery placeholder content.</div>
+        <div class="resize-handle"></div>
+      </div>
+
+      <!-- Taskbar: menu button (opens app list popup) + same 4 icons + clock -->
+      <div class="taskbar">
+        <div class="taskbar-left">
+          <button class="taskbar-menu-btn" id="menu-btn"> MENU </button>
+          <div class="taskbar-menu-popup" id="menu-popup">
+            <div class="taskbar-menu-item" data-app="about">About</div>
+            <div class="taskbar-menu-item" data-app="projects">Projects</div>
+            <div class="taskbar-menu-item" data-app="resume">Resume</div>
+            <div class="taskbar-menu-item" data-app="gallery">Gallery</div>
+          </div>
+
+          <div class="taskbar-icons">
+            <button class="taskbar-icon" data-app="about">About</button>
+            <button class="taskbar-icon" data-app="projects">Projects</button>
+            <button class="taskbar-icon" data-app="resume">Resume</button>
+            <button class="taskbar-icon" data-app="gallery">Gallery</button>
+          </div>
+        </div>
+
+        <div class="taskbar-clock" id="taskbar-clock">[ CLOCK ]</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

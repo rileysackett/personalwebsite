@@ -1,0 +1,225 @@
+@font-face {
+  font-family: 'Matrix Type';
+  src: url('fonts/MatrixType-Regular.ttf') format('truetype');
+  font-weight: normal;
+}
+@font-face {
+  font-family: 'Matrix Type';
+  src: url('fonts/MatrixType-Bold.ttf') format('truetype');
+  font-weight: bold;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #111; /* placeholder, the canvas covers this*/
+  font-family: monospace;
+  overflow: hidden;
+}
+
+/* ---------- LAYER 1: fixed full-viewport ASCII background ---------- */
+#ascii-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- LAYER 2: bordered "monitor" frame ----------*/
+.frame-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  height: 90vh;
+  max-width: 90vw;
+  border: 3px solid #eee;   /* placeholder border */
+  background-image: url('./img/field_bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+/* ---- Desktop icons ---- */
+.frame .icon {
+  position: absolute;
+  width: 80.5px; height: 92px; /* was 70x80, +15% */
+  border: 1px dashed #333;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  text-align: center; font-size: 14px; cursor: grab; /* was 11px, +15% */
+  font-family: 'Matrix Type', monospace;
+  color: #fff;
+ /* -webkit-text-stroke: 0.1px #000;
+  text-shadow: 0 0 1px #000;*/
+  background: rgba(255,255,255,0.6);
+  touch-action: none; /* so dragging on touch devices doesn't also scroll */
+  user-select: none;
+  padding-top: 4px;
+}
+.frame .icon:active { cursor: grabbing; }
+#icon-resume {
+  border: none;
+  background: transparent;
+}
+#icon-projects {
+  border: none;
+  background: transparent;
+}
+#icon-about {
+  border: none;
+  background: transparent;
+}
+#icon-gallery {
+  border: none;
+  background: transparent;
+}
+.frame .icon img {
+  width: 100%;
+  height: 60px; /* was 52px, +15%; fills most of the icon, label sits below */
+  object-fit: contain; /* shows the whole image, no cropping */
+  pointer-events: none; /* clicks/drags go to the .icon div, not the image */
+  margin-bottom: -6px;
+}
+/* starting positions, given as % of the frame so they scale with its size */
+#icon-about    { top: 2%;  left: 1%; }
+#icon-projects { top: 14%; left: 1%; }
+#icon-resume   { top: 26%; left: 1%; }
+#icon-gallery  { top: 38%; left: 1%; }
+
+/* ---- Windows ----
+   No default top/left/width here anymore — each window starts hidden
+   and script.js positions it (from the APPS config) the first time
+   it's opened, then drag/resize take over from there. */
+.frame .window {
+  position: absolute;
+  border: 2px solid #333;
+  background: #fff;
+  display: flex;
+  flex-direction: column; /* titlebar on top, content fills the rest */
+}
+
+.window-titlebar {
+  height: 26px; flex-shrink: 0; border-bottom: 2px solid #333;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8px; cursor: grab; user-select: none;
+  touch-action: none;
+}
+.window-titlebar:active { cursor: grabbing; }
+.window-titlebar .buttons { display: flex; gap: 4px; }
+.window-titlebar .buttons span {
+  width: 13px; height: 13px; border: 1px solid #333;
+  text-align: center; font-size: 9px; line-height: 11px;
+  cursor: pointer;
+}
+.window-content {
+  padding: 10px; font-size: 12px;
+  flex: 1; min-height: 0; /* lets it fill the rest of the window */
+  overflow: auto; /* scrolls if content is taller than the window */
+}
+.window-content iframe {
+  width: 100%; height: 100%;
+  border: none;
+  display: block;
+}
+
+.resize-handle {
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 16px; height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+  /* simple corner-grip visual, swap for something nicer later */
+  background: linear-gradient(135deg, transparent 50%, #333 50%);
+}
+
+/* While maximized: no dragging, no resizing (nothing to resize/move to) */
+.frame .window.maximized .window-titlebar {
+  cursor: default;
+}
+.frame .window.maximized .resize-handle {
+  display: none;
+}
+
+/* ---- Taskbar ---- */
+.taskbar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 38px;
+  border-top: 2px solid #333;
+  background: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-family: 'Matrix Type', monospace;
+  font-size: 16px;
+  z-index: 1000; /* always above windows/icons */
+}
+
+.taskbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative; /* anchors the popup below */
+}
+
+.taskbar-menu-btn {
+  font-family: inherit;
+  font-size: 16px;
+  border: 1px solid #333;
+  background: #d7d7d7;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.taskbar-menu-popup {
+  display: none; /* toggled by JS */
+  position: absolute;
+  bottom: 100%; left: 0;
+  margin-bottom: 4px;
+  border: 1px solid #333;
+  background: #fff;
+  min-width: 110px;
+}
+.taskbar-menu-popup.open { display: block; }
+
+.taskbar-menu-item {
+  padding: 6px 10px;
+  cursor: pointer;
+  border-bottom: 1px solid #ddd;
+}
+.taskbar-menu-item:last-child { border-bottom: none; }
+.taskbar-menu-item:hover { background: #eee; }
+
+.taskbar-icons {
+  display: flex;
+  gap: 6px;
+}
+
+.taskbar-icon {
+  font-family: inherit;
+  font-size: 16px;
+  border: 1px solid #333;
+  background: #d7d7d7;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.taskbar-icon:hover { background: #ddd; }
+
+.taskbar-clock {
+  border: 1px solid #333;
+  padding: 3px 8px;
+  background: #fafafa;
+}
